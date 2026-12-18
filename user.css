@@ -1,32 +1,20 @@
-/* One UI-tify v2.0 */
-/* One UI Full-Window Translucent Glass Theme for Spicetify */
-
 :root {
-  --oneui-glass-art: none;
   --oneui-panel-tint: rgba(18, 18, 24, 0.22);
   --oneui-glass-card: rgba(255, 255, 255, 0.06);
   --oneui-glass-card-hover: rgba(255, 255, 255, 0.12);
   --spice-card: rgba(255, 255, 255, 0.06) !important;
 }
 
-/* Full-window blurred album-art backdrop (GPU-composited) */
+
 #oneui-full-glass-bg {
   position: fixed;
-  left: 50%;
-  top: 50%;
-  width: 56vw;
-  height: 56vh;
+  inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-color: #09090d;
-  background-image: var(--oneui-glass-art);
-  background-size: cover;
-  background-position: center;
-  filter: blur(19px) saturate(1.5) brightness(0.62);
-  transform: translate3d(-50%, -50%, 0) scale(2);
+  background: #101010;
 }
 
-/* Transparent shell & layout spacing */
+
 html,
 body,
 #main,
@@ -43,7 +31,7 @@ body,
   box-sizing: border-box !important;
 }
 
-/* When custom window controls replace Windows CEF buttons, keep top bar pure translucent glass */
+
 html.oneui-custom-wc .Root__globalNav {
   background-color: transparent !important;
   background-image: none !important;
@@ -51,7 +39,7 @@ html.oneui-custom-wc .Root__globalNav {
   box-shadow: none !important;
 }
 
-/* Fallback blend when native Windows CEF caption paint is active */
+
 html:not(.oneui-custom-wc) .Root__globalNav {
   background-color: transparent !important;
   background-image:
@@ -73,7 +61,7 @@ html:not(.oneui-custom-wc) .Root__globalNav {
   box-shadow: none !important;
 }
 
-/* Borderless rounded translucent panels */
+
 .Root__main-view,
 .Root__nav-bar,
 .Root__right-sidebar {
@@ -84,14 +72,12 @@ html:not(.oneui-custom-wc) .Root__globalNav {
   outline: none !important;
 }
 
-/* Rounded clipping without touching scroll containers */
 .os-host-overflow,
 .os-padding,
 div[data-testid="main-view-container"] {
   border-radius: 24px !important;
 }
 
-/* Bottom clearance for compact floating player pill */
 .Root__main-view .main-view-container__scroll-node-child,
 .Root__main-view [data-overlayscrollbars-contents],
 .Root__main-view [data-testid="settings-page"],
@@ -102,7 +88,6 @@ div[data-testid="main-view-container"] {
   padding-bottom: 124px !important;
 }
 
-/* Smooth smoked-glass topBar gradient in main view so scrolled album/playlist titles stay readable without live blur */
 html:not(#oneui-a):not(#oneui-b):not(#oneui-c) .Root__main-view .main-topBar-background {
   background-color: transparent !important;
   background-image: linear-gradient(
@@ -131,7 +116,6 @@ html:not(#oneui-a):not(#oneui-b):not(#oneui-c) .Root__main-view .search-searchCa
   backdrop-filter: none !important;
 }
 
-/* Clear opaque background colors only (never strip background-image on right sidebar) */
 .Root__nav-bar > div,
 #Desktop_LeftSidebar_Id,
 .main-yourLibraryX-libraryContainer,
@@ -158,7 +142,6 @@ html:not(#oneui-a):not(#oneui-b):not(#oneui-c) .Root__main-view .search-searchCa
   box-shadow: none !important;
 }
 
-/* Right sidebar / Now Playing View: clear Spotify's opaque #121212 layers without stripping extension gradients */
 .Root__right-sidebar > div,
 #Desktop_PanelContainer_Id,
 #Desktop_PanelContainer_Id::before,
@@ -199,7 +182,6 @@ html:not(#oneui-a):not(#oneui-b):not(#oneui-c) .Root__main-view .search-searchCa
   background-image: none !important;
 }
 
-/* Full-bleed headers (Daily Mixes, editorial playlists, artists): strip solid color fills & feather bottom edge */
 .Root__main-view [data-testid="overscroll-background"],
 .Root__main-view .P1kwly6O5plr1VQVdOLV,
 .Root__main-view .venMPE3QitySGonlITLf::after,
@@ -222,7 +204,6 @@ html:not(#oneui-a):not(#oneui-b):not(#oneui-c) .Root__main-view .search-searchCa
   mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%) !important;
 }
 
-/* Translucent playlist/album tracklist header without live blur (beats extension :not(#a):not(#b) overrides) */
 html:not(#oneui-a):not(#oneui-b):not(#oneui-c) .Root__main-view .main-trackList-trackListHeader {
   background: rgba(18, 18, 24, 0.18) !important;
   background-color: rgba(18, 18, 24, 0.18) !important;
@@ -247,125 +228,15 @@ html:not(#oneui-a):not(#oneui-b):not(#oneui-c) .Root__main-view .main-trackList-
   background-color: transparent !important;
 }
 
-/* Left Prev-Playing & Right Next-Playing frosted pills */
-#oneui-prev-playing,
-#oneui-next-playing {
-  position: fixed !important;
-  bottom: 12px !important;
-  width: 204px !important;
-  height: 84px !important;
-  padding: 0 16px 0 14px !important;
-  margin: 0 !important;
-  border-radius: 999px !important;
-  box-sizing: border-box !important;
-  z-index: 100 !important;
-  display: none !important;
-  align-items: center !important;
-  gap: 10px !important;
-  cursor: pointer !important;
-  text-align: left !important;
-  color: #ffffff !important;
-  background: rgba(32, 32, 38, 0.42) !important;
-  backdrop-filter: blur(18px) saturate(180%) brightness(1.08) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(180%) brightness(1.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.28),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
-    0 14px 40px rgba(0, 0, 0, 0.45) !important;
-  transition: transform 0.14s ease-out, background-color 0.14s ease-out !important;
-}
-
-#oneui-prev-playing {
-  left: 12px !important;
-  right: auto !important;
-}
-
-#oneui-next-playing {
-  right: 12px !important;
-  left: auto !important;
-}
-
-html.oneui-has-prev-playing #oneui-prev-playing,
-html.oneui-has-next-playing #oneui-next-playing {
-  display: flex !important;
-}
-
-html.oneui-fullscreen-active #oneui-prev-playing,
-html.oneui-fullscreen-active #oneui-next-playing {
-  display: none !important;
-}
-
-#oneui-prev-playing:hover,
-#oneui-next-playing:hover {
-  background: rgba(46, 46, 54, 0.54) !important;
-  transform: translateY(-1px) !important;
-}
-
-#oneui-prev-playing:active,
-#oneui-next-playing:active {
-  transform: scale(0.985) !important;
-}
-
-.oneui-side-pill .oneui-pill-art {
-  width: 56px !important;
-  height: 56px !important;
-  min-width: 56px !important;
-  border-radius: 50% !important;
-  object-fit: cover !important;
-  flex-shrink: 0 !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
-}
-
-.oneui-side-pill .oneui-pill-meta {
-  min-width: 0 !important;
-  flex: 1 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  gap: 1px !important;
-  overflow: hidden !important;
-}
-
-.oneui-side-pill .oneui-pill-label {
-  font-size: 9px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase !important;
-  color: rgba(255, 255, 255, 0.58) !important;
-  line-height: 1.1 !important;
-}
-
-.oneui-side-pill .oneui-pill-title {
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  color: #ffffff !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  line-height: 1.25 !important;
-}
-
-.oneui-side-pill .oneui-pill-artist {
-  font-size: 11px !important;
-  font-weight: 400 !important;
-  color: rgba(255, 255, 255, 0.68) !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  line-height: 1.2 !important;
-}
-
-/* Center-staged compact floating One UI frosted-glass player pill */
 .Root__now-playing-bar {
   position: fixed !important;
   bottom: 12px !important;
-  left: 0 !important;
-  right: 0 !important;
-  transform: none !important;
-  width: clamp(660px, min(78vw, calc(100% - 456px)), 1340px) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: min(var(--oneui-player-width, 900px), calc(100vw - 24px)) !important;
   height: 84px !important;
-  margin: 0 auto !important;
+  margin: 0 !important;
   padding: 0 !important;
   border-radius: 999px !important;
   overflow: visible !important;
@@ -393,38 +264,11 @@ html.oneui-fullscreen-active #oneui-next-playing {
   overflow: hidden !important;
   z-index: -1 !important;
   pointer-events: none !important;
-  background: rgba(32, 32, 38, 0.42) !important;
-  backdrop-filter: blur(18px) saturate(180%) brightness(1.08) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(180%) brightness(1.08) !important;
+  background: rgba(24, 24, 28, 0.88) !important;
+  backdrop-filter: blur(8px) saturate(115%) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(115%) !important;
 }
 
-
-@media (max-width: 1360px) {
-  #oneui-prev-playing,
-  #oneui-next-playing {
-    width: 176px !important;
-  }
-
-  .Root__now-playing-bar {
-    width: clamp(620px, calc(100% - 396px), 1100px) !important;
-  }
-}
-
-@media (max-width: 1060px) {
-  #oneui-prev-playing,
-  #oneui-next-playing,
-  html.oneui-has-prev-playing #oneui-prev-playing,
-  html.oneui-has-next-playing #oneui-next-playing {
-    display: none !important;
-  }
-
-  .Root__now-playing-bar {
-    left: 0 !important;
-    right: 0 !important;
-    transform: none !important;
-    width: min(960px, calc(100% - 24px)) !important;
-  }
-}
 
 .Root__now-playing-bar .main-connectBar-connectBar {
   display: none !important;
@@ -584,7 +428,6 @@ html.oneui-fullscreen-active #oneui-next-playing {
   gap: 8px !important;
 }
 
-/* One UI 9.5 center control buttons: matching frosted dark circles for Prev / Play-Pause / Next */
 .Root__now-playing-bar .player-controls__buttons [data-testid="control-button-skip-back"],
 .Root__now-playing-bar .player-controls__buttons [data-testid="control-button-playpause"],
 .Root__now-playing-bar .player-controls__buttons [data-testid="control-button-skip-forward"],
@@ -709,8 +552,8 @@ html.oneui-fullscreen-active #oneui-next-playing {
   background-image: linear-gradient(
     to bottom,
     transparent calc(50% - 1.25px),
-    #e24735 calc(50% - 1.25px),
-    #e24735 calc(50% + 1.25px),
+    #7b1f2a calc(50% - 1.25px),
+    #7b1f2a calc(50% + 1.25px),
     transparent calc(50% + 1.25px)
   ) !important;
 }
@@ -723,13 +566,12 @@ html.oneui-fullscreen-active #oneui-next-playing {
   width: calc(100% + 160px) !important;
   height: 13px !important;
   pointer-events: none !important;
-  will-change: transform !important;
   transform-origin: 0 100% !important;
   background-color: transparent !important;
   background-repeat: repeat-x !important;
   background-position: 0 bottom !important;
   background-size: 160px 13px !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 13' preserveAspectRatio='none'%3E%3Cpath d='M0 13 Q20 0.4 40 13 Q62 3.2 84 13 Q106 0.3 128 13 Q144 3.8 160 13 Z' fill='rgba(226,71,53,0.94)'/%3E%3Cpath d='M8 13 Q28 2 48 13 Q70 1 92 13 Q116 2.8 140 13 Q150 5.5 160 13 Z' fill='rgba(255,168,94,0.9)'/%3E%3Cpath d='M16 13 Q38 1 60 13 Q86 3.5 112 13 Q136 1.5 160 13 Z' fill='rgba(195,212,228,0.75)'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 13' preserveAspectRatio='none'%3E%3Cpath d='M0 13 Q20 0.4 40 13 Q62 3.2 84 13 Q106 0.3 128 13 Q144 3.8 160 13 Z' fill='rgba(123,31,42,0.94)'/%3E%3Cpath d='M8 13 Q28 2 48 13 Q70 1 92 13 Q116 2.8 140 13 Q150 5.5 160 13 Z' fill='rgba(150,44,58,0.88)'/%3E%3Cpath d='M16 13 Q38 1 60 13 Q86 3.5 112 13 Q136 1.5 160 13 Z' fill='rgba(189,93,105,0.72)'/%3E%3C/svg%3E") !important;
 }
 
 html:not(.oneui-is-playing) .Root__now-playing-bar .playback-bar .x-progressBar-fillColor::after {
@@ -738,15 +580,7 @@ html:not(.oneui-is-playing) .Root__now-playing-bar .playback-bar .x-progressBar-
 }
 
 html.oneui-is-playing .Root__now-playing-bar .playback-bar .x-progressBar-fillColor::after {
-  animation: oneui-seek-wave 14s linear infinite !important;
-}
-
-@keyframes oneui-seek-wave {
-  0% { transform: translate3d(0, 0, 0) scaleY(0.5); }
-  25% { transform: translate3d(-40px, 0, 0) scaleY(1.42); }
-  50% { transform: translate3d(-80px, 0, 0) scaleY(0.45); }
-  75% { transform: translate3d(-120px, 0, 0) scaleY(1.36); }
-  100% { transform: translate3d(-160px, 0, 0) scaleY(0.5); }
+  animation: none !important;
 }
 
 .Root__now-playing-bar .playback-bar .progress-bar__slider {
@@ -777,9 +611,9 @@ html.oneui-is-playing .Root__now-playing-bar .playback-bar .x-progressBar-fillCo
   width: 13px !important;
   height: 13px !important;
   border-radius: 50% !important;
-  background-color: #d93b2b !important;
+  background-color: #7b1f2a !important;
   border: 2.5px solid #ffffff !important;
-  box-shadow: 0 0 0 2px rgba(217, 59, 43, 0.35) !important;
+  box-shadow: 0 0 0 2px rgba(123, 31, 42, 0.35) !important;
 }
 
 .Root__now-playing-bar .main-nowPlayingBar-right {
@@ -823,7 +657,6 @@ html.oneui-is-playing .Root__now-playing-bar .playback-bar .x-progressBar-fillCo
   -webkit-filter: none !important;
 }
 
-/* Circular cover art in player pill & right sidebar */
 .Root__now-playing-bar .main-coverSlotCollapsed-container,
 .Root__now-playing-bar .main-coverSlot-container,
 .Root__now-playing-bar .main-coverSlot-expanded,
@@ -835,7 +668,7 @@ html.oneui-is-playing .Root__now-playing-bar .playback-bar .x-progressBar-fillCo
 .Root__now-playing-bar .main-nowPlayingBar-left img {
   background: transparent !important;
   background-color: transparent !important;
-  border-radius: 50% !important;
+  border-radius: 6px !important;
   overflow: hidden !important;
   padding: 0 !important;
 }
@@ -847,14 +680,14 @@ html.oneui-is-playing .Root__now-playing-bar .playback-bar .x-progressBar-fillCo
 .Root__now-playing-bar .main-nowPlayingBar-left canvas[class*="cover"],
 .Root__now-playing-bar .main-nowPlayingBar-left canvas[style*="transform"] {
   display: block !important;
-  border-radius: 50% !important;
+  border-radius: 6px !important;
 }
 
 .Root__right-sidebar .cover-art,
 .main-nowPlayingView-coverArtContainer .cover-art,
 .main-nowPlayingView-coverArtContainer div[style*="background"] {
   background: transparent !important;
-  border-radius: 50% !important;
+  border-radius: 6px !important;
   opacity: 1 !important;
 }
 
@@ -867,21 +700,20 @@ html.oneui-is-playing .Root__now-playing-bar .playback-bar .x-progressBar-fillCo
 }
 
 .Root__right-sidebar .main-nowPlayingView-coverArtContainer:not(:has(video)) {
-  border-radius: 50% !important;
+  border-radius: 6px !important;
   overflow: visible !important;
   background: transparent !important;
 }
 
 .Root__right-sidebar .main-nowPlayingView-coverArtContainer img,
 .main-nowPlayingView-coverArtContainer img {
-  border-radius: 50% !important;
+  border-radius: 6px !important;
   visibility: visible !important;
   opacity: 1 !important;
   display: block !important;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
 }
 
-/* Rounded library thumbnails, glass cards & pill search bar */
 .main-yourLibraryX-listItemImage,
 .main-yourLibraryX-listItemImage > div,
 .x-entityImage-imageContainer {
@@ -931,7 +763,6 @@ html.oneui-is-playing .Root__now-playing-bar .playback-bar .x-progressBar-fillCo
   overflow: hidden !important;
 }
 
-/* Home Page 1st Row: compact 8-column arched translucent frosted vertical shortcut cards + curved string */
 [data-testid="home-page"] .view-homeShortcutsGrid-shortcuts {
   margin-bottom: 0 !important;
   padding-top: 2px !important;
@@ -1195,7 +1026,6 @@ html.oneui-is-playing #oneui-home-clock .oneui-clock-visualizer {
 }
 
 #oneui-home-clock .oneui-vis-wave {
-  will-change: transform !important;
   position: absolute !important;
   top: -15% !important;
   bottom: -15% !important;
@@ -1208,28 +1038,24 @@ html.oneui-is-playing #oneui-home-clock .oneui-clock-visualizer {
   left: -4% !important;
   width: 38% !important;
   background: radial-gradient(ellipse at center, rgba(255, 206, 64, 0.72) 0%, rgba(255, 175, 36, 0.32) 52%, transparent 76%) !important;
-  animation: oneui-vis-w1 2.8s ease-in-out infinite alternate !important;
 }
 
 #oneui-home-clock .oneui-vis-wave:nth-child(2) {
   left: 22% !important;
   width: 40% !important;
   background: radial-gradient(ellipse at center, rgba(56, 152, 255, 0.72) 0%, rgba(38, 118, 245, 0.32) 52%, transparent 76%) !important;
-  animation: oneui-vis-w2 3.4s ease-in-out infinite alternate !important;
 }
 
 #oneui-home-clock .oneui-vis-wave:nth-child(3) {
   left: 46% !important;
   width: 38% !important;
   background: radial-gradient(ellipse at center, rgba(255, 107, 53, 0.72) 0%, rgba(242, 74, 62, 0.32) 52%, transparent 76%) !important;
-  animation: oneui-vis-w3 2.5s ease-in-out infinite alternate !important;
 }
 
 #oneui-home-clock .oneui-vis-wave:nth-child(4) {
   left: 66% !important;
   width: 38% !important;
   background: radial-gradient(ellipse at center, rgba(199, 92, 255, 0.7) 0%, rgba(154, 72, 240, 0.3) 52%, transparent 76%) !important;
-  animation: oneui-vis-w4 3.1s ease-in-out infinite alternate !important;
 }
 
 html:not(.oneui-is-playing) #oneui-home-clock .oneui-vis-wave {
@@ -1238,31 +1064,9 @@ html:not(.oneui-is-playing) #oneui-home-clock .oneui-vis-wave {
 }
 
 html.oneui-is-playing #oneui-home-clock .oneui-vis-wave {
-  animation-play-state: running !important;
-}
-
-@keyframes oneui-vis-w1 {
-  0% { transform: translate3d(-4px, 0, 0) scaleY(0.45); }
-  50% { transform: translate3d(6px, 0, 0) scaleY(1.05); }
-  100% { transform: translate3d(-2px, 0, 0) scaleY(0.65); }
-}
-
-@keyframes oneui-vis-w2 {
-  0% { transform: translate3d(5px, 0, 0) scaleY(0.9); }
-  50% { transform: translate3d(-6px, 0, 0) scaleY(0.5); }
-  100% { transform: translate3d(3px, 0, 0) scaleY(1.1); }
-}
-
-@keyframes oneui-vis-w3 {
-  0% { transform: translate3d(-5px, 0, 0) scaleY(0.6); }
-  50% { transform: translate3d(4px, 0, 0) scaleY(1.08); }
-  100% { transform: translate3d(-3px, 0, 0) scaleY(0.45); }
-}
-
-@keyframes oneui-vis-w4 {
-  0% { transform: translate3d(4px, 0, 0) scaleY(0.75); }
-  50% { transform: translate3d(-5px, 0, 0) scaleY(0.45); }
-  100% { transform: translate3d(2px, 0, 0) scaleY(0.95); }
+  animation: none !important;
+  transform: scaleY(0.65) !important;
+  will-change: auto !important;
 }
 
 #oneui-home-clock .oneui-clock-time-wrap {
@@ -1334,7 +1138,6 @@ html.oneui-is-playing #oneui-home-clock .oneui-vis-wave {
   margin-inline: 2px !important;
 }
 
-/* Liquify-inspired top-left & top-right glassy squircle controls & traffic-light capsule */
 .Root__globalNav .main-globalNav-contentRight {
   gap: 8px !important;
 }
@@ -1485,8 +1288,8 @@ html.oneui-custom-wc .Root__globalNav .main-globalNav-historyButtonsSpacer {
   padding: 6px !important;
   border-radius: 16px !important;
   background: rgba(28, 28, 34, 0.88) !important;
-  backdrop-filter: blur(22px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  backdrop-filter: blur(12px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48) !important;
   z-index: 2147483001 !important;
@@ -1536,8 +1339,8 @@ html.oneui-custom-wc .Root__globalNav .main-globalNav-historyButtonsSpacer {
   padding: 18px 20px !important;
   border-radius: 22px !important;
   background: rgba(28, 28, 34, 0.9) !important;
-  backdrop-filter: blur(26px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(160%) !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55) !important;
   color: #ffffff !important;
@@ -1643,7 +1446,6 @@ html.oneui-custom-wc .Root__globalNav .main-globalNav-historyButtonsSpacer {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18) !important;
 }
 
-/* Right-sidebar Now Playing track title & artist card (borderless translucent pill beside actions) */
 .Root__right-sidebar .main-nowPlayingView-contextItemInfo {
   gap: 10px !important;
 }
@@ -1656,7 +1458,6 @@ html.oneui-custom-wc .Root__globalNav .main-globalNav-historyButtonsSpacer {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14) !important;
 }
 
-/* Native Spotify Lyrics card (when Lyssna is not installed): translucent glass + crisp white ink */
 .Root__right-sidebar [data-testid="lyrics-npv-section"] {
   --lyrics-color-background: transparent !important;
   --lyrics-color-active: #ffffff !important;
@@ -1664,7 +1465,6 @@ html.oneui-custom-wc .Root__globalNav .main-globalNav-historyButtonsSpacer {
   --lyrics-color-passed: rgba(255, 255, 255, 0.5) !important;
 }
 
-/* Keep Share, Dismiss (X), and Like options beside track info always visible & static */
 .Root__right-sidebar .main-nowPlayingWidget-plusButtonWrapper {
   gap: 10px !important;
   margin-inline-start: 6px !important;
@@ -1808,7 +1608,6 @@ html.oneui-custom-wc .Root__globalNav .main-globalNav-historyButtonsSpacer {
   clip-path: polygon(53% 53%, 75% 53%, 53% 75%) !important;
 }
 
-/* Keep Spotify & Spicetify toast notifications above the floating player bar */
 .notistack-SnackbarContainer,
 .SnackbarContainer,
 [class*="SnackbarContainer"],
@@ -1818,7 +1617,6 @@ html.oneui-custom-wc .Root__globalNav .main-globalNav-historyButtonsSpacer {
   bottom: 108px !important;
 }
 
-/* Track Peek extension compatibility (only active when .track-peek is present) */
 .Root__now-playing-bar:has(.track-peek) .player-controls__buttons {
   position: relative !important;
 }
@@ -1875,18 +1673,17 @@ html.oneui-custom-wc .Root__globalNav .main-globalNav-historyButtonsSpacer {
   z-index: 3 !important;
   background: rgba(28, 28, 36, 0.72) !important;
   background-color: rgba(28, 28, 36, 0.72) !important;
-  backdrop-filter: blur(18px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  backdrop-filter: blur(10px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
 }
 
-/* Keep hover tooltips readable over bright covers */
 [role="tooltip"],
 [data-encore-id="tooltip"],
 .main-tooltip-tooltip {
   background: rgba(20, 20, 26, 0.86) !important;
   background-color: rgba(20, 20, 26, 0.86) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
   color: #ffffff !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
