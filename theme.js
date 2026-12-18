@@ -1,27 +1,8 @@
-// One UI Full-Window Translucent Glass Theme Script (Update-Resilient)
 (function OneUIFullGlassTheme() {
   const BG_ID = "oneui-full-glass-bg";
-  const PREV_ID = "oneui-prev-playing";
-  const PREV_CLASS = "oneui-has-prev-playing";
-  const NEXT_ID = "oneui-next-playing";
-  const NEXT_CLASS = "oneui-has-next-playing";
-  const CACHE_KEY = "oneui_glass_last_url_v2";
-  let lastAppliedUrl = "";
-  const lastPillKey = { prev: "", next: "" };
-  let hasLiveTrack = false;
-  let lastLiveTrack = null;
-  const sessionPrevStack = [];
+  const PLAYER_WIDTH_PX = 1160;
 
-  function resolveImageUrl(uri) {
-    if (!uri || typeof uri !== "string") return "";
-    if (uri.startsWith("spotify:image:")) {
-      return "https://i.scdn.co/image/" + uri.slice("spotify:image:".length);
-    }
-    if (uri.startsWith("https://") || uri.startsWith("http://")) {
-      return uri;
-    }
-    return "";
-  }
+  let wcInitialized = false;
 
   function ensureBgLayer() {
     if (!document.body) return null;
@@ -34,362 +15,12 @@
     return bg;
   }
 
-  function ensureSidePill({ id, labelText, ariaLabel, onClick }) {
-    if (!document.body) return null;
-    let pill = document.getElementById(id);
-    if (!pill) {
-      pill = document.createElement("button");
-      pill.id = id;
-      pill.className = "oneui-side-pill";
-      pill.type = "button";
-      pill.setAttribute("aria-label", ariaLabel);
-
-      const img = document.createElement("img");
-      img.className = "oneui-pill-art";
-      img.alt = "";
-      img.decoding = "async";
-
-      const meta = document.createElement("div");
-      meta.className = "oneui-pill-meta";
-
-      const label = document.createElement("span");
-      label.className = "oneui-pill-label";
-      label.textContent = labelText;
-
-      const title = document.createElement("span");
-      title.className = "oneui-pill-title";
-
-      const artist = document.createElement("span");
-      artist.className = "oneui-pill-artist";
-
-      meta.append(label, title, artist);
-      pill.append(img, meta);
-      pill.addEventListener("click", onClick);
-
-      document.body.appendChild(pill);
-    }
-    return pill;
-  }
-
-  const PLAYABLE_URI = /^spotify:(track|episode|local):/;
-  let queueRefreshTimers = [];
-  let queueBound = false;
-  let wcInitialized = false;
-
-  function getPlayerApi() {
-    return Spicetify?.Platform?.PlayerAPI || Spicetify?.Player?.origin || null;
-  }
-
-  function getCurrentUri() {
-    const api = getPlayerApi();
-    return Spicetify?.Player?.data?.item?.uri || api?._state?.item?.uri || "";
-  }
-
-  function extractTrackFromList(candidates, currentUri) {
-    for (const raw of candidates) {
-      if (!raw || typeof raw.uri !== "string") continue;
-      if (!PLAYABLE_URI.test(raw.uri)) continue;
-      if (currentUri && raw.uri === currentUri) continue;
-
-      const meta = raw.metadata || {};
-      const title = String(meta.title || raw.name || raw.title || "").trim();
-      if (!title) continue;
-
-      let artist = raw.artist || meta.artist_name || meta.album_artist_name || "";
-      if (!artist) {
-        const extra = [];
-        for (let i = 1; meta[`artist_name:${i}`]; i++) {
-          extra.push(meta[`artist_name:${i}`]);
-        }
-        if (extra.length) artist = extra.join(", ");
-      }
-      if (!artist && Array.isArray(raw.artists)) {
-        artist = raw.artists
-          .map((a) => a?.name)
-          .filter(Boolean)
-          .join(", ");
-      }
-
-      const art =
-        raw.art ||
-        resolveImageUrl(
-          meta.image_small_url ||
-            meta.image_url ||
-            meta.image_large_url ||
-            raw.album?.images?.[0]?.url ||
-            meta.image_xlarge_url ||
-            ""
-        );
-
-      return { uri: raw.uri, title, artist, art };
-    }
-    return null;
-  }
-
-  function extractLiveTrackInfo() {
-    const data = Spicetify?.Player?.data || getPlayerApi()?._state;
-    const item = data?.item || data?.track;
-    if (!item?.uri || !PLAYABLE_URI.test(item.uri)) return null;
-    const extracted = extractTrackFromList([item], "");
-    if (!extracted) return null;
-    return extracted;
-  }
-
-  function recordSessionHistory(liveTrack) {
-    if (!liveTrack?.uri) return;
-    if (!lastLiveTrack) {
-      lastLiveTrack = liveTrack;
-      return;
-    }
-    if (liveTrack.uri === lastLiveTrack.uri) {
-      lastLiveTrack = liveTrack;
-      return;
-    }
-    const top = sessionPrevStack[sessionPrevStack.length - 1];
-    if (top && top.uri === liveTrack.uri) {
-      sessionPrevStack.pop();
-    } else {
-      sessionPrevStack.push(lastLiveTrack);
-      if (sessionPrevStack.length > 30) sessionPrevStack.shift();
-    }
-    lastLiveTrack = liveTrack;
-  }
-
-  function getAdjacentTracks() {
-    const currentUri = getCurrentUri();
-    const api = getPlayerApi();
-    const queueObj = api?._queue || Spicetify?.Player?.origin?._queue;
-    const queueState = queueObj?._queue || queueObj?._state || Spicetify?.Queue;
-    const state = api?._state || Spicetify?.Player?.data;
-
-    recordSessionHistory(extractLiveTrackInfo());
-
-    const prevCandidates = [];
-    const sessionPrev = sessionPrevStack[sessionPrevStack.length - 1];
-    if (sessionPrev) {
-      prevCandidates.push(sessionPrev);
-    }
-    if (Array.isArray(state?.previousItems)) {
-      for (const item of state.previousItems) prevCandidates.push(item);
-    }
-    if (Array.isArray(Spicetify?.Player?.data?.previousItems) && Spicetify.Player.data !== state) {
-      for (const item of Spicetify.Player.data.previousItems) prevCandidates.push(item);
-    }
-    if (Array.isArray(queueState?.prevTracks)) {
-      for (let i = queueState.prevTracks.length - 1; i >= 0; i--) {
-        const entry = queueState.prevTracks[i];
-        prevCandidates.push(entry?.contextTrack || entry);
-      }
-    }
-
-    const nextCandidates = [];
-    if (Array.isArray(queueState?.nextTracks)) {
-      for (const entry of queueState.nextTracks) nextCandidates.push(entry?.contextTrack || entry);
-    }
-    if (Array.isArray(state?.nextItems)) {
-      for (const item of state.nextItems) nextCandidates.push(item);
-    }
-
-    return {
-      prev: extractTrackFromList(prevCandidates, currentUri),
-      next: extractTrackFromList(nextCandidates, currentUri),
-    };
-  }
-
-  async function skipPrevTrack() {
-    try {
-      const api = getPlayerApi();
-      if (typeof api?._contextPlayer?.skipPrev === "function") {
-        await api._contextPlayer.skipPrev({ allowSeeking: false });
-        scheduleSidePillsUpdate();
-        return;
-      }
-    } catch (_) {}
-    try {
-      const progress = Spicetify?.Player?.getProgress?.() ?? 0;
-      if (progress > 2000 && typeof Spicetify?.Player?.seek === "function") {
-        await Spicetify.Player.seek(0);
-      }
-      Spicetify?.Player?.back?.();
-    } catch (_) {}
-    scheduleSidePillsUpdate();
-  }
-
-  function skipNextTrack() {
-    try {
-      Spicetify?.Player?.next?.();
-    } catch (_) {}
-    scheduleSidePillsUpdate();
-  }
-
-  function syncSidePill({ slotKey, id, rootClass, labelText, ariaLabel, tooltipPrefix, info, onClick }) {
-    if (!info) {
-      if (lastPillKey[slotKey] !== "") {
-        lastPillKey[slotKey] = "";
-        document.documentElement.classList.remove(rootClass);
-      }
-      return;
-    }
-
-    const key = `${info.uri}|${info.title}|${info.artist}|${info.art}`;
-    if (key === lastPillKey[slotKey]) return;
-    lastPillKey[slotKey] = key;
-
-    const pill = ensureSidePill({ id, labelText, ariaLabel, onClick });
-    if (!pill) return;
-
-    const img = pill.querySelector(".oneui-pill-art");
-    const titleEl = pill.querySelector(".oneui-pill-title");
-    const artistEl = pill.querySelector(".oneui-pill-artist");
-
-    if (img) {
-      if (info.art) {
-        img.src = info.art;
-        img.style.display = "block";
-      } else {
-        img.removeAttribute("src");
-        img.style.display = "none";
-      }
-    }
-    if (titleEl) titleEl.textContent = info.title;
-    if (artistEl) {
-      artistEl.textContent = info.artist;
-      artistEl.style.display = info.artist ? "block" : "none";
-    }
-    pill.title = info.artist ? `${tooltipPrefix}: ${info.title} — ${info.artist}` : `${tooltipPrefix}: ${info.title}`;
-    document.documentElement.classList.add(rootClass);
-  }
-
-  function ensureSidePills() {
-    ensureSidePill({
-      id: PREV_ID,
-      labelText: "Prev",
-      ariaLabel: "Skip to previous track",
-      onClick: skipPrevTrack,
-    });
-    ensureSidePill({
-      id: NEXT_ID,
-      labelText: "Next",
-      ariaLabel: "Skip to next track",
-      onClick: skipNextTrack,
-    });
-  }
-
-  function updateSidePills() {
-    try {
-      const { prev, next } = getAdjacentTracks();
-      syncSidePill({
-        slotKey: "prev",
-        id: PREV_ID,
-        rootClass: PREV_CLASS,
-        labelText: "Prev",
-        ariaLabel: "Skip to previous track",
-        tooltipPrefix: "Prev",
-        info: prev,
-        onClick: skipPrevTrack,
-      });
-      syncSidePill({
-        slotKey: "next",
-        id: NEXT_ID,
-        rootClass: NEXT_CLASS,
-        labelText: "Next",
-        ariaLabel: "Skip to next track",
-        tooltipPrefix: "Next",
-        info: next,
-        onClick: skipNextTrack,
-      });
-    } catch (_) {}
-  }
-
-  function clearQueueTimers() {
-    for (const id of queueRefreshTimers) clearTimeout(id);
-    queueRefreshTimers = [];
-  }
-
-  function scheduleSidePillsUpdate() {
-    updateSidePills();
-    clearQueueTimers();
-    for (const delay of [50, 180, 450, 900]) {
-      queueRefreshTimers.push(setTimeout(updateSidePills, delay));
-    }
-  }
-
-  function setBackgroundUrl(url, persist) {
-    if (!url || url === lastAppliedUrl) return;
-    lastAppliedUrl = url;
-    document.documentElement.style.setProperty("--oneui-glass-art", `url("${url}")`);
-    if (persist) {
-      try {
-        localStorage.setItem(CACHE_KEY, url);
-      } catch (_) {}
-    }
-  }
-
-  function extractCoverFromPlayer() {
-    const data = Spicetify?.Player?.data;
-    const item = data?.item || data?.track;
-    const meta = item?.metadata;
-
-    const candidates = [
-      meta?.image_xlarge_url,
-      meta?.image_large_url,
-      meta?.image_url,
-      meta?.image_small_url,
-      item?.album?.images?.[0]?.url,
-    ];
-
-    for (const raw of candidates) {
-      const resolved = resolveImageUrl(raw);
-      if (resolved) return resolved;
-    }
-
-    // DOM fallback in case a future Spotify update changes Player.data structure
-    const barImg = document.querySelector(
-      '.Root__now-playing-bar img, [data-testid="now-playing-bar"] [data-testid="cover-art-image"]'
-    );
-    return resolveImageUrl(barImg?.src || "");
-  }
-
   function syncPlayingClass() {
     const playing =
       typeof Spicetify?.Player?.isPlaying === "function"
         ? Boolean(Spicetify.Player.isPlaying())
         : Spicetify?.Player?.data?.isPaused === false;
     document.documentElement.classList.toggle("oneui-is-playing", playing);
-  }
-
-  function updateArt() {
-    try {
-      syncPlayingClass();
-      ensureBgLayer();
-      scheduleSidePillsUpdate();
-      const url = extractCoverFromPlayer();
-      if (!url) return false;
-      hasLiveTrack = true;
-      setBackgroundUrl(url, true);
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  function bindQueueListeners() {
-    try {
-      const api = getPlayerApi();
-      const events = api?._events;
-      if (events && !events.__oneuiQueueBound && typeof events.addListener === "function") {
-        events.addListener("queue_update", scheduleSidePillsUpdate);
-        events.addListener("update", scheduleSidePillsUpdate);
-        events.__oneuiQueueBound = true;
-        queueBound = true;
-      }
-      const qEvents = api?._queue?._events;
-      if (qEvents && !qEvents.__oneuiQueueBound && typeof qEvents.addListener === "function") {
-        qEvents.addListener("queue_update", scheduleSidePillsUpdate);
-        qEvents.addListener("update", scheduleSidePillsUpdate);
-        qEvents.__oneuiQueueBound = true;
-      }
-    } catch (_) {}
   }
 
   function resolvePlatformApi(name) {
@@ -745,7 +376,9 @@
 
   function ensureTopLeftMenuButton() {
     try {
-      const container = document.querySelector(".Root__globalNav .main-globalNav-historyButtonsContainer");
+      const container =
+        document.querySelector(".Root__globalNav .main-globalNav-historyButtonsContainer") ||
+        document.querySelector(".Root__globalNav");
       if (!container) return false;
       let btn = document.getElementById("oneui-menu-btn");
       let menu = document.getElementById("oneui-app-menu");
@@ -824,7 +457,7 @@
     }
 
     ensureBgLayer();
-    ensureSidePills();
+    document.documentElement.style.setProperty("--oneui-player-width", `${PLAYER_WIDTH_PX}px`);
     syncHomeClock();
     ensureTopLeftMenuButton();
 
@@ -874,7 +507,6 @@
       try {
         history.listen(() => {
           ensureBgLayer();
-          ensureSidePills();
           if (!wcInitialized) initCustomWindowControls();
           ensureHomeClockInstant();
         });
@@ -886,22 +518,15 @@
     document.addEventListener("click", scheduleOverlaySync, true);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") scheduleOverlaySync(); }, true);
 
-    try {
-      const cached = localStorage.getItem(CACHE_KEY);
-      if (cached) setBackgroundUrl(cached, false);
-    } catch (_) {}
-
-    Spicetify.Player.addEventListener("songchange", updateArt);
-    Spicetify.Player.addEventListener("onplaypause", updateArt);
-    bindQueueListeners();
+    Spicetify.Player.addEventListener("songchange", syncPlayingClass);
+    Spicetify.Player.addEventListener("onplaypause", syncPlayingClass);
+    syncPlayingClass();
     initCustomWindowControls();
 
     if (Spicetify?.Events?.platformLoaded?.on) {
       Spicetify.Events.platformLoaded.on(() => {
         initCustomWindowControls();
-        bindQueueListeners();
         bindHistoryListeners();
-        scheduleSidePillsUpdate();
         syncHomeClock();
       });
     }
@@ -944,12 +569,10 @@
 
     let checks = 0;
     function waitForReady() {
-      const artDone = hasLiveTrack || updateArt();
-      if (!queueBound) bindQueueListeners();
       if (!wcInitialized) initCustomWindowControls();
       if (!historyBound) bindHistoryListeners();
       syncHomeClock();
-      if (artDone && queueBound && wcInitialized && historyBound && ensureTopLeftMenuButton() || checks++ >= 50) return;
+      if ((wcInitialized && historyBound && ensureTopLeftMenuButton()) || checks++ >= 50) return;
       setTimeout(waitForReady, 200);
     }
     waitForReady();
@@ -957,10 +580,9 @@
     setInterval(() => {
       if (document.visibilityState !== "hidden") {
         syncPlayingClass();
-        if (!queueBound) updateSidePills();
         syncHomeClock();
       }
-    }, 1000);
+    }, 15000);
   }
 
   bootstrap();
